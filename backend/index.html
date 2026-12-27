@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BrainHealth — Accessible MRI brain tumor screening interface powered by deep learning classification for Glioma, Meningioma, Pituitary, and No Tumor scans.">
+    <title>BrainHealth — Brain Tumor MRI Detection</title>
+
+    <!-- Google Fonts: Figtree, Noto Sans, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3.3 CSS & Bootstrap Icons 1.11.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-bs-spy="scroll" data-bs-target="#mainNavbar" data-bs-offset="90" tabindex="0">
+
+    <!-- Accessible Skip Link -->
+    <a class="skip-link visually-hidden-focusable" href="#detect">Skip to MRI detection tool</a>
+
+    <!-- Sticky Navigation -->
+    <header class="site-header sticky-top">
+        <nav id="mainNavbar" class="navbar navbar-expand-lg navbar-light py-3" aria-label="Main navigation">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" href="#home">
+                    <span class="brand-mark d-inline-flex align-items-center justify-content-center" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/>
+                            <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>
+                            <path d="M12 5v13"/>
+                            <path d="M9 9h.01"/>
+                            <path d="M15 9h.01"/>
+                        </svg>
+                    </span>
+                    <span class="brand-text">
+                        <span class="brand-name">BrainHealth</span>
+                        <span class="brand-sub d-none d-sm-block">MRI Screening</span>
+                    </span>
+                </a>
+
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-2">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#home">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#detect">Detect Tumor</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#classes">Tumor Types</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#about">About</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#support">Support</a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                        <button type="button" class="btn btn-status d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#apiSettingsModal" id="navStatusBtn" aria-label="Configure backend connection">
+                            <span class="status-dot status-demo" id="navStatusDot" aria-hidden="true"></span>
+                            <span id="navStatusLabel">Demo Mode</span>
+                        </button>
+                        <a href="#detect" class="btn btn-teal d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                            <span>Upload Scan</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero-section position-relative overflow-hidden">
+            <div class="hero-bg-grid" aria-hidden="true"></div>
+            <div class="container position-relative">
+                <div class="row align-items-center g-5 py-5">
+                    <div class="col-lg-6">
+                        <div class="eyebrow-badge d-inline-flex align-items-center gap-2 mb-3">
+                            <i class="bi bi-shield-check" aria-hidden="true"></i>
+                            <span>AI-Assisted Neuro-Imaging Screening</span>
+                        </div>
+
+                        <h1 class="hero-title mb-3">
+                            Clear, fast brain MRI tumor detection for modern screening
+                        </h1>
+
+                        <p class="hero-lead mb-4">
+                            Upload a brain MRI slice to screen across four diagnostic categories—<strong>Glioma</strong>, <strong>Meningioma</strong>, <strong>Pituitary</strong>, and <strong>No Tumor</strong>—with interactive radiology controls, probability breakdowns, and downloadable reports.
+                        </p>
+
+                        <div class="d-flex flex-wrap gap-3 mb-5">
+                            <a href="#detect" class="btn btn-teal btn-lg d-inline-flex align-items-center gap-2">
+                                <i class="bi bi-activity" aria-hidden="true"></i>
+                                <span>Analyze MRI Scan</span>
+                            </a>
+                            <button type="button" class="btn btn-outline-clinical btn-lg d-inline-flex align-items-center gap-2" id="heroSampleBtn">
+                                <i class="bi bi-play-circle" aria-hidden="true"></i>
+                                <span>Try Sample Scan</span>
+                            </button>
+                        </div>
+
+                        <div class="row g-3 trust-metrics pt-3 border-top">
+                            <div class="col-4">
+                                <div class="metric-value font-mono">4</div>
+                                <div class="metric-label">Tumor Classes</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="metric-value font-mono" id="heroInputSize">128×128</div>
+                                <div class="metric-label">Keras Input</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="metric-value font-mono">100%</div>
+                                <div class="metric-label">Local Preview</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="hero-visual-wrapper mx-auto">
+                            <div class="hero-backdrop" aria-hidden="true"></div>
+                            <img src="static/home-img.png" alt="Neurology specialist smiling in white and light blue clinical attire with stethoscope" class="hero-doctor-img img-fluid">
+
+                            <!-- Floating Glass Card 1 -->
+                            <div class="hero-float-card hero-card-top">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="float-icon bg-teal-soft text-teal" aria-hidden="true">
+                                        <i class="bi bi-cpu"></i>
+                                    </span>
+                                    <span class="fw-semibold small text-dark">Keras Model Ready</span>
+                                </div>
+                                <p class="mb-0 text-muted x-small">Glioma · Meningioma · Pituitary · Normal</p>
+                            </div>
+
+                            <!-- Floating Glass Card 2 -->
+                            <div class="hero-float-card hero-card-bottom">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="float-icon bg-emerald-soft text-emerald" aria-hidden="true">
+                                        <i class="bi bi-file-earmark-medical"></i>
+                                    </span>
+                                    <div>
+                                        <div class="fw-semibold small text-dark">Instant Report Export</div>
+                                        <div class="text-muted x-small">TXT & Print-ready clinical view</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Core MRI Detection Studio -->
+        <section id="detect" class="section-padding detect-section">
+            <div class="container">
+                <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
+                    <div>
+                        <span class="section-kicker d-inline-block mb-2">Detection Workspace</span>
+                        <h2 class="section-title mb-1">MRI Scan Analyzer</h2>
+                        <p class="section-subtitle mb-0">Upload a brain MRI image (JPG, PNG, or WebP) to inspect and run tumor classification.</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="mode-pill" id="workspaceModePill">
+                            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                            <span id="workspaceModeText">Preview mode active (simulated output)</span>
+                        </span>
+                        <button type="button" class="btn btn-sm btn-outline-clinical" data-bs-toggle="modal" data-bs-target="#apiSettingsModal">
+                            <i class="bi bi-gear me-1" aria-hidden="true"></i>API Settings
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alert Banner for Validation / Errors -->
+                <div id="uploadAlert" class="alert alert-danger d-none align-items-center gap-2 mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill flex-shrink-0" aria-hidden="true"></i>
+                    <div id="uploadAlertText">Please upload a valid image file (PNG, JPG, or WebP) under 10 MB.</div>
+                </div>
+
+                <div class="row g-4 align-items-stretch">
+                    <!-- Left Column: Upload & Dark PACS Viewer -->
+                    <div class="col-lg-7">
+                        <div class="studio-card h-100 d-flex flex-column">
+                            <div class="studio-card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-bounding-box-circles text-teal" aria-hidden="true"></i>
+                                    <h3 class="h6 mb-0 fw-semibold">Scan Viewport</h3>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <button type="button" class="btn btn-sm btn-soft-teal" id="loadSampleBtn">
+                                        <i class="bi bi-image me-1" aria-hidden="true"></i>Use Sample MRI
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="replaceScanBtn">
+                                        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Change Scan
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="studio-card-body flex-grow-1 d-flex flex-column">
+                                <!-- Hidden File Input -->
+                                <input type="file" id="mriFileInput" class="d-none" accept="image/png,image/jpeg,image/webp" aria-label="Upload brain MRI image">
+
+                                <!-- Drag & Drop Empty State -->
+                                <div id="dropZone" class="drop-zone flex-grow-1 d-flex flex-column align-items-center justify-content-center text-center" role="button" tabindex="0" aria-label="Upload brain MRI image by clicking or dragging a file here">
+                                    <div class="drop-icon-circle mb-3" aria-hidden="true">
+                                        <i class="bi bi-cloud-arrow-up"></i>
+                                    </div>
+                                    <h4 class="h5 fw-semibold mb-1">Drop your brain MRI scan here</h4>
+                                    <p class="text-muted small mb-3">or click to browse from your device</p>
+                                    <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+                                        <span class="spec-badge">PNG</span>
+                                        <span class="spec-badge">JPG / JPEG</span>
+                                        <span class="spec-badge">WebP</span>
+                                        <span class="spec-badge">Max 10 MB</span>
+                                    </div>
+                                    <span class="btn btn-teal px-4">
+                                        <i class="bi bi-folder2-open me-2" aria-hidden="true"></i>Select Image File
+                                    </span>
+                                    <p class="x-small text-muted mt-3 mb-0">
+                                        <i class="bi bi-lock me-1" aria-hidden="true"></i>Files stay in your browser unless Live Flask API mode is enabled.
+                                    </p>
+                                </div>
+
+                                <!-- Active Dark Radiology Viewer -->
+                                <div id="viewerWrapper" class="viewer-wrapper d-none flex-grow-1 d-flex flex-column">
+                                    <div class="pacs-stage position-relative flex-grow-1 d-flex align-items-center justify-content-center overflow-hidden">
+                                        <div class="scan-overlay-grid" aria-hidden="true"></div>
+                                        <div class="scan-corner corner-tl" aria-hidden="true"></div>
+                                        <div class="scan-corner corner-tr" aria-hidden="true"></div>
+                                        <div class="scan-corner corner-bl" aria-hidden="true"></div>
+                                        <div class="scan-corner corner-br" aria-hidden="true"></div>
+
+                                        <!-- Animated scan laser line (shown during analysis) -->
+                                        <div id="scanLaser" class="scan-laser d-none" aria-hidden="true"></div>
+
+                                        <img id="mriPreviewImg" src="" alt="Uploaded brain MRI scan preview" class="pacs-image">
+
+                                        <!-- Top HUD badge -->
+                                        <div class="pacs-hud pacs-hud-top d-flex justify-content-between align-items-center">
+                                            <span class="font-mono"><span class="hud-dot" aria-hidden="true"></span>AXI-VIEW</span>
+                                            <span class="font-mono" id="hudZoomLabel">100%</span>
+                                        </div>
+
+                                        <!-- Bottom HUD metadata -->
+                                        <div class="pacs-hud pacs-hud-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                            <span class="font-mono text-truncate" id="hudFileName" style="max-width: 240px;">scan.jpg</span>
+                                            <span class="font-mono" id="hudDimensions">224×224 · 0 KB</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Radiology Image Controls -->
+                                    <div class="viewer-controls mt-3">
+                                        <div class="row g-3 align-items-center">
+                                            <div class="col-sm-4">
+                                                <label for="zoomRange" class="form-label control-label d-flex justify-content-between mb-1">
+                                                    <span>Zoom</span>
+                                                    <span class="font-mono" id="zoomValue">100%</span>
+                                                </label>
+                                                <input type="range" class="form-range clinical-range" id="zoomRange" min="100" max="250" step="5" value="100">
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <label for="brightnessRange" class="form-label control-label d-flex justify-content-between mb-1">
+                                                    <span>Brightness</span>
+                                                    <span class="font-mono" id="brightnessValue">100%</span>
+                                                </label>
+                                                <input type="range" class="form-range clinical-range" id="brightnessRange" min="50" max="180" step="5" value="100">
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <label for="contrastRange" class="form-label control-label d-flex justify-content-between mb-1">
+                                                    <span>Contrast</span>
+                                                    <span class="font-mono" id="contrastValue">100%</span>
+                                                </label>
+                                                <input type="range" class="form-range clinical-range" id="contrastRange" min="50" max="200" step="5" value="100">
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-3 border-top">
+                                            <div class="d-flex flex-wrap gap-2">
+                                                <button type="button" class="btn btn-sm btn-tool" id="toggleGrayscaleBtn" aria-pressed="false">
+                                                    <i class="bi bi-circle-half me-1" aria-hidden="true"></i>Grayscale
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-tool" id="toggleInvertBtn" aria-pressed="false">
+                                                    <i class="bi bi-highlights me-1" aria-hidden="true"></i>Invert
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-tool" id="resetViewerBtn">
+                                                    <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Reset View
+                                                </button>
+                                            </div>
+                                            <span class="x-small text-muted font-mono" id="viewerTargetSpec">Target: 128×128 RGB</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Analyze Action Footer -->
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4 pt-3 border-top">
+                                    <div class="d-flex align-items-center gap-2 text-muted small">
+                                        <i class="bi bi-check2-circle text-teal" aria-hidden="true"></i>
+                                        <span id="readyStatusText">Waiting for an MRI scan to analyze</span>
+                                    </div>
+                                    <button type="button" class="btn btn-teal btn-lg px-4 d-inline-flex align-items-center gap-2" id="analyzeBtn" disabled>
+                                        <span class="spinner-border spinner-border-sm d-none" id="analyzeSpinner" role="status" aria-hidden="true"></span>
+                                        <i class="bi bi-stars" id="analyzeIcon" aria-hidden="true"></i>
+                                        <span id="analyzeBtnText">Run Tumor Detection</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Analysis Results Panel -->
+                    <div class="col-lg-5">
+                        <div class="studio-card h-100 d-flex flex-column" id="resultsCard">
+                            <div class="studio-card-header d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-clipboard2-pulse text-teal" aria-hidden="true"></i>
+                                    <h3 class="h6 mb-0 fw-semibold">Screening Report</h3>
+                                </div>
+                                <span class="badge rounded-pill text-bg-light border font-mono" id="reportScanId">IDLE</span>
+                            </div>
+
+                            <div class="studio-card-body flex-grow-1 d-flex flex-column" aria-live="polite">
+                                <!-- State 1: Idle -->
+                                <div id="resultIdleState" class="flex-grow-1 d-flex flex-column justify-content-center py-4">
+                                    <div class="idle-illustration mx-auto mb-3" aria-hidden="true">
+                                        <i class="bi bi-file-medical"></i>
+                                    </div>
+                                    <h4 class="h5 fw-semibold text-center mb-2">No scan analyzed yet</h4>
+                                    <p class="text-muted small text-center mb-4">
+                                        Upload a brain MRI image or load the sample scan on the left, then click <strong>Run Tumor Detection</strong> to view structured results.
+                                    </p>
+
+                                    <ul class="list-unstyled report-checklist mb-0">
+                                        <li class="d-flex align-items-start gap-2 mb-3">
+                                            <i class="bi bi-check-circle-fill text-teal mt-1" aria-hidden="true"></i>
+                                            <div>
+                                                <div class="fw-semibold small">4-Class Tumor Classification</div>
+                                                <div class="text-muted x-small">Screens for Glioma, Meningioma, Pituitary, and No Tumor.</div>
+                                            </div>
+                                        </li>
+                                        <li class="d-flex align-items-start gap-2 mb-3">
+                                            <i class="bi bi-bar-chart-steps text-teal mt-1" aria-hidden="true"></i>
+                                            <div>
+                                                <div class="fw-semibold small">Confidence Probability Distribution</div>
+                                                <div class="text-muted x-small">Inspect relative softmax likelihood across all classes.</div>
+                                            </div>
+                                        </li>
+                                        <li class="d-flex align-items-start gap-2">
+                                            <i class="bi bi-printer text-teal mt-1" aria-hidden="true"></i>
+                                            <div>
+                                                <div class="fw-semibold small">Exportable Screening Summary</div>
+                                                <div class="text-muted x-small">Download a plain-text report or print directly for records.</div>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <!-- State 2: Analyzing -->
+                                <div id="resultLoadingState" class="d-none flex-grow-1 d-flex flex-column justify-content-center py-4">
+                                    <div class="text-center mb-4">
+                                        <div class="pulse-ring mx-auto mb-3" aria-hidden="true">
+                                            <i class="bi bi-cpu"></i>
+                                        </div>
+                                        <h4 class="h5 fw-semibold mb-1">Analyzing MRI Scan…</h4>
+                                        <p class="text-muted small mb-0" id="analysisStepLabel">Validating image dimensions</p>
+                                    </div>
+
+                                    <div class="analysis-steps">
+                                        <div class="step-row" data-step="1">
+                                            <span class="step-indicator" aria-hidden="true"><i class="bi bi-circle"></i></span>
+                                            <span>Validating MRI file & color channels</span>
+                                        </div>
+                                        <div class="step-row" data-step="2">
+                                            <span class="step-indicator" aria-hidden="true"><i class="bi bi-circle"></i></span>
+                                            <span>Resizing to <code class="font-mono" id="stepTargetSize">128×128</code> &amp; normalizing</span>
+                                        </div>
+                                        <div class="step-row" data-step="3">
+                                            <span class="step-indicator" aria-hidden="true"><i class="bi bi-circle"></i></span>
+                                            <span>Running 4-class tumor inference</span>
+                                        </div>
+                                        <div class="step-row" data-step="4">
+                                            <span class="step-indicator" aria-hidden="true"><i class="bi bi-circle"></i></span>
+                                            <span>Compiling screening report</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- State 3: Output Ready -->
+                                <div id="resultReadyState" class="d-none flex-grow-1 d-flex flex-column">
+                                    <!-- Mode Notice Banner -->
+                                    <div id="resultSourceBanner" class="source-banner source-demo d-flex align-items-center gap-2 mb-3">
+                                        <i class="bi bi-cone-striped flex-shrink-0" aria-hidden="true"></i>
+                                        <span id="resultSourceText">Demo Preview — simulated output (connect Flask backend for real model.keras predictions).</span>
+                                    </div>
+
+                                    <!-- Verdict Card -->
+                                    <div id="verdictBox" class="verdict-box verdict-warning mb-4">
+                                        <div class="d-flex align-items-start justify-content-between gap-3">
+                                            <div>
+                                                <div class="verdict-kicker mb-1" id="verdictKicker">SCREENING RESULT</div>
+                                                <h4 class="verdict-title mb-1" id="verdictLabel">Tumor: Glioma</h4>
+                                                <div class="verdict-meta small" id="verdictTimestamp">Analyzed just now</div>
+                                            </div>
+                                            <div class="verdict-confidence text-end">
+                                                <div class="confidence-number font-mono" id="verdictConfidence">94.2%</div>
+                                                <div class="confidence-caption">Confidence</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Probability Distribution -->
+                                    <div class="mb-4">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h5 class="h6 fw-semibold mb-0">Class Probabilities</h5>
+                                            <span class="x-small text-muted font-mono">4-class softmax</span>
+                                        </div>
+                                        <div id="probabilityBars" class="d-flex flex-column gap-3">
+                                            <!-- Populated by JS -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Clinical Context Summary -->
+                                    <div class="clinical-note-box mb-4">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <i class="bi bi-journal-medical text-teal" aria-hidden="true"></i>
+                                            <span class="fw-semibold small">Screening Guidance</span>
+                                        </div>
+                                        <p class="small text-muted mb-2" id="clinicalDescription"></p>
+                                        <div class="small">
+                                            <span class="fw-semibold text-dark">Suggested next step:</span>
+                                            <span class="text-muted" id="clinicalNextStep"></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Export & Reset Actions -->
+                                    <div class="mt-auto">
+                                        <div class="d-flex flex-wrap gap-2 mb-3 no-print">
+                                            <button type="button" class="btn btn-teal flex-grow-1" id="downloadReportBtn">
+                                                <i class="bi bi-download me-1" aria-hidden="true"></i>Download Report
+                                            </button>
+                                            <button type="button" class="btn btn-outline-clinical" id="printReportBtn">
+                                                <i class="bi bi-printer me-1" aria-hidden="true"></i>Print
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary" id="newScanBtn" title="Reset and upload another scan" aria-label="Reset and upload another scan">
+                                                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+
+                                        <div class="disclaimer-line x-small text-muted">
+                                            <i class="bi bi-shield-exclamation me-1" aria-hidden="true"></i>
+                                            <strong>Medical Disclaimer:</strong> For educational and research use only. Always verify MRI findings with a board-certified radiologist or neurologist.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Session History -->
+                <div class="history-panel mt-4 d-none" id="historyPanel">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-clock-history text-teal" aria-hidden="true"></i>
+                            <h3 class="h6 mb-0 fw-semibold">Recent Session Scans</h3>
+                            <span class="badge rounded-pill bg-teal-soft text-teal font-mono" id="historyCount">0</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-link text-danger text-decoration-none p-0" id="clearHistoryBtn">
+                            <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Clear History
+                        </button>
+                    </div>
+                    <div class="row g-3" id="historyList">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4 Tumor Classification Guide -->
+        <section id="classes" class="section-padding bg-white border-top border-bottom">
+            <div class="container">
+                <div class="text-center mx-auto mb-5" style="max-width: 680px;">
+                    <span class="section-kicker d-inline-block mb-2">Model Categories</span>
+                    <h2 class="section-title mb-2">Four Classification Targets</h2>
+                    <p class="section-subtitle mb-0">
+                        Directly aligned with the Keras model classes (<code class="font-mono">Glioma</code>, <code class="font-mono">Meningioma</code>, <code class="font-mono">No Tumor</code>, <code class="font-mono">Pituitary</code>) configured in <code class="font-mono">backend/app.py</code>.
+                    </p>
+                </div>
+
+                <div class="row g-4" id="tumorClassCards">
+                    <div class="col-md-6 col-xl-3">
+                        <article class="class-card h-100" data-class-key="Glioma">
+                            <div class="class-card-top mb-3">
+                                <span class="class-badge badge-danger">High Priority</span>
+                                <span class="class-icon text-danger bg-danger-soft" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
+                            </div>
+                            <h3 class="h5 fw-bold mb-2">Glioma</h3>
+                            <p class="text-muted small mb-3">Tumors arising from glial cells that support and protect neurons inside the brain or spinal cord.</p>
+                            <div class="class-meta x-small text-muted mb-3">
+                                <div><strong>Origin:</strong> Glial tissue (cerebrum/brainstem)</div>
+                                <div><strong>MRI cue:</strong> Often irregular margins or edema</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-clinical w-100 mt-auto view-class-btn" data-class-key="Glioma">
+                                Learn More <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                            </button>
+                        </article>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <article class="class-card h-100" data-class-key="Meningioma">
+                            <div class="class-card-top mb-3">
+                                <span class="class-badge badge-warning">Review Required</span>
+                                <span class="class-icon text-warning-dark bg-warning-soft" aria-hidden="true"><i class="bi bi-layers"></i></span>
+                            </div>
+                            <h3 class="h5 fw-bold mb-2">Meningioma</h3>
+                            <p class="text-muted small mb-3">Develops in the meninges—the protective membrane layers surrounding the brain and spinal cord.</p>
+                            <div class="class-meta x-small text-muted mb-3">
+                                <div><strong>Origin:</strong> Meningeal membrane</div>
+                                <div><strong>MRI cue:</strong> Well-circumscribed dural-based mass</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-clinical w-100 mt-auto view-class-btn" data-class-key="Meningioma">
+                                Learn More <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                            </button>
+                        </article>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <article class="class-card h-100" data-class-key="Pituitary">
+                            <div class="class-card-top mb-3">
+                                <span class="class-badge badge-warning">Review Required</span>
+                                <span class="class-icon text-info-dark bg-sky-soft" aria-hidden="true"><i class="bi bi-record-circle"></i></span>
+                            </div>
+                            <h3 class="h5 fw-bold mb-2">Pituitary</h3>
+                            <p class="text-muted small mb-3">Abnormal growths in the pituitary gland at the base of the brain that may influence hormone balance.</p>
+                            <div class="class-meta x-small text-muted mb-3">
+                                <div><strong>Origin:</strong> Sellar / pituitary region</div>
+                                <div><strong>MRI cue:</strong> Focal lesion near optic chiasm</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-clinical w-100 mt-auto view-class-btn" data-class-key="Pituitary">
+                                Learn More <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                            </button>
+                        </article>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <article class="class-card h-100" data-class-key="No Tumor">
+                            <div class="class-card-top mb-3">
+                                <span class="class-badge badge-success">Baseline Clear</span>
+                                <span class="class-icon text-emerald bg-emerald-soft" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+                            </div>
+                            <h3 class="h5 fw-bold mb-2">No Tumor</h3>
+                            <p class="text-muted small mb-3">MRI slice exhibits expected anatomical symmetry with no detected mass-effect lesion or tumor signature.</p>
+                            <div class="class-meta x-small text-muted mb-3">
+                                <div><strong>Status:</strong> Normal screening pattern</div>
+                                <div><strong>Note:</strong> Does not replace full clinical read</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-clinical w-100 mt-auto view-class-btn" data-class-key="No Tumor">
+                                Learn More <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                            </button>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About / How It Works & Clinical Gallery -->
+        <section id="about" class="section-padding">
+            <div class="container">
+                <div class="row g-5 align-items-center mb-5">
+                    <div class="col-lg-5">
+                        <div class="dark-scan-frame position-relative overflow-hidden">
+                            <img src="static/brainTumor.jpg" alt="Contrast-enhanced lateral skull and cerebral vasculature medical scan" class="img-fluid w-100 dark-scan-img">
+                            <div class="dark-scan-caption">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <span class="font-mono x-small text-sky">SAMPLE REFERENCE · AXIAL/LAT</span>
+                                    <span class="badge bg-teal font-mono">128×128</span>
+                                </div>
+                                <p class="small text-white-50 mb-0">High-contrast vascular & tissue MRI representation used for visual screening walkthroughs.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <span class="section-kicker d-inline-block mb-2">Pipeline Architecture</span>
+                        <h2 class="section-title mb-3">How BrainHealth Processes Every Scan</h2>
+                        <p class="text-muted mb-4">
+                            Built directly around your TensorFlow/Keras backend (<code class="font-mono">model.keras</code>), this frontend delivers a clean clinical workflow from file upload to structured diagnostic summary.
+                        </p>
+
+                        <div class="pipeline-steps d-flex flex-column gap-3">
+                            <div class="pipeline-step d-flex gap-3">
+                                <span class="pipeline-num font-mono" aria-hidden="true">01</span>
+                                <div>
+                                    <h3 class="h6 fw-semibold mb-1">Upload &amp; Preprocessing</h3>
+                                    <p class="text-muted small mb-0">Validates image integrity, displays an interactive zoom/contrast radiology stage, and prepares scans to match the VGG16 model's <code class="font-mono">128×128</code> input and <code class="font-mono">1/255</code> normalization.</p>
+                                </div>
+                            </div>
+                            <div class="pipeline-step d-flex gap-3">
+                                <span class="pipeline-num font-mono" aria-hidden="true">02</span>
+                                <div>
+                                    <h3 class="h6 fw-semibold mb-1">Deep Learning Classification</h3>
+                                    <p class="text-muted small mb-0">Sends the image to your Flask endpoint (<code class="font-mono">POST /api/predict</code>) backed by <code class="font-mono">model.keras</code>, with automatic Demo Preview fallback when opened without a server.</p>
+                                </div>
+                            </div>
+                            <div class="pipeline-step d-flex gap-3">
+                                <span class="pipeline-num font-mono" aria-hidden="true">03</span>
+                                <div>
+                                    <h3 class="h6 fw-semibold mb-1">Transparent Screening Output</h3>
+                                    <p class="text-muted small mb-0">Renders the predicted label, confidence score, 4-class probability distribution, contextual medical guidance, and instant TXT / Print report export.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Clinical Gallery Using Existing Static Assets -->
+                <div class="pt-4">
+                    <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between mb-4">
+                        <div>
+                            <span class="section-kicker d-inline-block mb-2">Clinical Context</span>
+                            <h3 class="h4 fw-bold mb-0">Supporting Neuro-Oncology Workflows</h3>
+                        </div>
+                        <p class="text-muted small mb-0 mt-2 mt-md-0">Designed for clarity in research, education, and preliminary radiology review.</p>
+                    </div>
+
+                    <div class="row g-3 gallery-grid">
+                        <div class="col-sm-6 col-lg-3">
+                            <figure class="gallery-card mb-0">
+                                <img src="static/gallery-img-1.png" alt="Surgical team working under focused operating room lighting" class="img-fluid">
+                                <figcaption>Neurosurgical Planning</figcaption>
+                            </figure>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <figure class="gallery-card mb-0">
+                                <img src="static/gallery-img-2.png" alt="Medical specialists collaborating during a clinical procedure" class="img-fluid">
+                                <figcaption>Multidisciplinary Care</figcaption>
+                            </figure>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <figure class="gallery-card mb-0">
+                                <img src="static/gallery-img-3.png" alt="Physician discussing diagnostic notes with a patient" class="img-fluid">
+                                <figcaption>Patient Consultation</figcaption>
+                            </figure>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <figure class="gallery-card mb-0">
+                                <img src="static/gallery-img-4.png" alt="Doctor examining medical imaging film against neutral background" class="img-fluid">
+                                <figcaption>Imaging Verification</figcaption>
+                            </figure>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ & Support Section -->
+        <section id="support" class="section-padding bg-white border-top">
+            <div class="container">
+                <div class="row g-5">
+                    <div class="col-lg-6">
+                        <span class="section-kicker d-inline-block mb-2">Help & Documentation</span>
+                        <h2 class="section-title mb-3">Frequently Asked Questions</h2>
+                        <p class="text-muted mb-4">Quick answers about image compatibility, privacy, and connecting your local Flask backend.</p>
+
+                        <div class="accordion clinical-accordion" id="faqAccordion">
+                            <div class="accordion-item">
+                                <h3 class="accordion-header">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOne" aria-expanded="true" aria-controls="faqOne">
+                                        How do I connect this frontend to my Flask backend?
+                                    </button>
+                                </h3>
+                                <div id="faqOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body text-muted small">
+                                        When you serve the app with <code class="font-mono">python backend/app.py</code>, the frontend automatically detects and connects to <code class="font-mono">/api/predict</code>. If you open <code class="font-mono">index.html</code> separately, click <strong>Demo Mode</strong> in the navbar (or <strong>API Settings</strong>) and set your server URL (e.g. <code class="font-mono">http://127.0.0.1:5000/api/predict</code>).
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item">
+                                <h3 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwo" aria-expanded="false" aria-controls="faqTwo">
+                                        Which image formats and sizes are supported?
+                                    </button>
+                                </h3>
+                                <div id="faqTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body text-muted small">
+                                        You can upload standard <strong>PNG</strong>, <strong>JPG/JPEG</strong>, or <strong>WebP</strong> MRI slices up to <strong>10 MB</strong>. The backend automatically resizes each upload to <code class="font-mono">128×128</code> pixels (matching <code class="font-mono">model.keras</code>) and scales pixel values by <code class="font-mono">1/255</code> before inference.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item">
+                                <h3 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThree" aria-expanded="false" aria-controls="faqThree">
+                                        Why does Demo Mode show a simulated result?
+                                    </button>
+                                </h3>
+                                <div id="faqThree" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body text-muted small">
+                                        When the frontend is opened directly in a browser without a running Flask server, it automatically falls back to a clearly labeled <strong>Demo Preview</strong> so you can test upload validation, radiology viewer controls, session history, and report export immediately.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item">
+                                <h3 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFour" aria-expanded="false" aria-controls="faqFour">
+                                        Can this replace a radiologist's diagnosis?
+                                    </button>
+                                </h3>
+                                <div id="faqFour" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body text-muted small">
+                                        No. This tool is built strictly for educational, research, and screening-assistance workflows. Any abnormal or concerning finding must be reviewed and confirmed by a qualified radiologist or neurologist using clinical history and full MRI sequences.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="support-card h-100">
+                            <span class="section-kicker d-inline-block mb-2">Support</span>
+                            <h3 class="h4 fw-bold mb-2">Send a Technical Inquiry</h3>
+                            <p class="text-muted small mb-4">Have questions about integrating DICOM exports, improving model classes, or deploying this app?</p>
+
+                            <div id="supportSuccessAlert" class="alert alert-success d-none align-items-center gap-2 mb-3" role="status">
+                                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                <span id="supportSuccessText">Thanks! Your message has been received.</span>
+                            </div>
+                            <div id="supportErrorAlert" class="alert alert-danger d-none align-items-center gap-2 mb-3" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                                <span id="supportErrorText">Could not submit inquiry. Please check your details.</span>
+                            </div>
+
+                            <form id="supportForm" class="needs-validation" novalidate>
+                                <div class="mb-3">
+                                    <label for="supportName" class="form-label fw-medium small">Full Name</label>
+                                    <input type="text" class="form-control clinical-input" id="supportName" placeholder="Dr. Alex Rivera" required>
+                                    <div class="invalid-feedback">Please enter your name.</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="supportEmail" class="form-label fw-medium small">Email Address</label>
+                                    <input type="email" class="form-control clinical-input" id="supportEmail" placeholder="name@hospital.org" required>
+                                    <div class="invalid-feedback">Please enter a valid email address.</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="supportTopic" class="form-label fw-medium small">Topic</label>
+                                    <select class="form-select clinical-input" id="supportTopic" required>
+                                        <option value="" selected disabled>Choose a topic…</option>
+                                        <option value="api">Flask Backend Integration</option>
+                                        <option value="model">Model Accuracy & Classes</option>
+                                        <option value="ui">Frontend / UI Feedback</option>
+                                        <option value="research">Research Collaboration</option>
+                                    </select>
+                                    <div class="invalid-feedback">Please select a topic.</div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label for="supportMessage" class="form-label fw-medium small">Message</label>
+                                    <textarea class="form-control clinical-input" id="supportMessage" rows="4" placeholder="Describe your question or integration setup…" required minlength="10"></textarea>
+                                    <div class="invalid-feedback">Please enter at least 10 characters.</div>
+                                </div>
+
+                                <button type="submit" class="btn btn-teal w-100 py-2">
+                                    <i class="bi bi-send me-2" aria-hidden="true"></i>Submit Inquiry
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer py-5">
+        <div class="container">
+            <div class="row g-4 pb-4 border-bottom border-white border-opacity-10">
+                <div class="col-lg-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="brand-mark brand-mark-dark d-inline-flex align-items-center justify-content-center" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/>
+                                <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>
+                                <path d="M12 5v13"/>
+                            </svg>
+                        </span>
+                        <span class="fw-bold text-white fs-5">BrainHealth</span>
+                    </div>
+                    <p class="small text-footer mb-0">
+                        Accessible web frontend for brain MRI tumor screening built with HTML, CSS, JavaScript, and Bootstrap 5. Designed to pair with TensorFlow/Keras Flask backends.
+                    </p>
+                </div>
+
+                <div class="col-6 col-lg-2 offset-lg-1">
+                    <h4 class="h6 text-white fw-semibold mb-3">Navigation</h4>
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                        <li><a href="#home" class="footer-link">Home</a></li>
+                        <li><a href="#detect" class="footer-link">Detect Tumor</a></li>
+                        <li><a href="#classes" class="footer-link">Tumor Types</a></li>
+                        <li><a href="#about" class="footer-link">About</a></li>
+                        <li><a href="#support" class="footer-link">Support</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <h4 class="h6 text-white fw-semibold mb-3">Model Classes</h4>
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0 text-footer">
+                        <li>Glioma</li>
+                        <li>Meningioma</li>
+                        <li>Pituitary</li>
+                        <li>No Tumor</li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3">
+                    <h4 class="h6 text-white fw-semibold mb-3">Clinical Notice</h4>
+                    <p class="small text-footer mb-0">
+                        This interface provides educational screening visualizations only and is not a certified medical device. Consult qualified medical professionals for clinical decisions.
+                    </p>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center pt-4 gap-2 small text-footer">
+                <span>&copy; <span id="footerYear">2026</span> BrainHealth MRI Detection Project.</span>
+                <span class="font-mono x-small">HTML5 · CSS3 · JavaScript · Bootstrap 5</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal: Tumor Class Detail -->
+    <div class="modal fade" id="classDetailModal" tabindex="-1" aria-labelledby="classDetailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-bottom">
+                    <div>
+                        <span class="class-badge mb-1 d-inline-block" id="modalClassBadge">Category</span>
+                        <h3 class="modal-title h5 fw-bold" id="classDetailModalLabel">Tumor Class</h3>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted mb-3" id="modalClassOverview"></p>
+                    <div class="mb-3">
+                        <h4 class="h6 fw-semibold mb-2">Common MRI Characteristics</h4>
+                        <ul class="small text-muted mb-0 ps-3" id="modalClassFeatures"></ul>
+                    </div>
+                    <div class="clinical-note-box">
+                        <div class="fw-semibold small mb-1"><i class="bi bi-compass text-teal me-1" aria-hidden="true"></i>Recommended Clinical Pathway</div>
+                        <p class="small text-muted mb-0" id="modalClassGuidance"></p>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                    <a href="#detect" class="btn btn-teal btn-sm" data-bs-dismiss="modal">Analyze an MRI Scan</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Backend API Settings -->
+    <div class="modal fade" id="apiSettingsModal" tabindex="-1" aria-labelledby="apiSettingsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-bottom">
+                    <div>
+                        <h3 class="modal-title h5 fw-bold mb-0" id="apiSettingsModalLabel">Backend Connection Settings</h3>
+                        <p class="text-muted x-small mb-0">Choose between Demo Preview or your live Flask <code class="font-mono">app.py</code> server.</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close settings"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Execution Mode</label>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="form-check mode-radio-card">
+                                <input class="form-check-input" type="radio" name="apiMode" id="modeDemo" value="demo" checked>
+                                <label class="form-check-label w-100" for="modeDemo">
+                                    <div class="fw-semibold small">Demo Preview Mode</div>
+                                    <div class="text-muted x-small">Simulates 4-class results locally in the browser for UI testing without Python running.</div>
+                                </label>
+                            </div>
+                            <div class="form-check mode-radio-card">
+                                <input class="form-check-input" type="radio" name="apiMode" id="modeLive" value="live">
+                                <label class="form-check-label w-100" for="modeLive">
+                                    <div class="fw-semibold small">Live Flask API Mode</div>
+                                    <div class="text-muted x-small">Posts uploaded image as <code class="font-mono">multipart/form-data</code> (<code class="font-mono">file</code>) to your backend.</div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3" id="apiUrlGroup">
+                        <label for="apiEndpointInput" class="form-label fw-semibold small">Flask Endpoint URL</label>
+                        <input type="text" class="form-control clinical-input font-mono small" id="apiEndpointInput" value="/api/predict" placeholder="/api/predict or http://127.0.0.1:5000/api/predict">
+                        <div class="form-text x-small">
+                            Defaults to same-origin <code class="font-mono">/api/predict</code> when served by Flask, returning JSON (<code class="font-mono">{ prediction, confidence, probabilities }</code>).
+                        </div>
+                    </div>
+
+                    <div id="apiTestFeedback" class="alert d-none small py-2 px-3 mb-0" role="status"></div>
+                </div>
+                <div class="modal-footer border-top d-flex justify-content-between">
+                    <button type="button" class="btn btn-outline-clinical btn-sm" id="testApiBtn">
+                        <i class="bi bi-wifi me-1" aria-hidden="true"></i>Test Endpoint
+                    </button>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-teal btn-sm" id="saveApiSettingsBtn">Save Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5.3.3 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <!-- Application Script (preserving existing backend/jss/main.js path) -->
+    <script src="jss/main.js"></script>
+</body>
+</html>
