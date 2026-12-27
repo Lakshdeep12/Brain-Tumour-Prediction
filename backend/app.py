@@ -19,16 +19,10 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.exceptions import HTTPException
 from werkzeug.utils import secure_filename
-import kagglehub
-# Download latest version
-path = kagglehub.dataset_download("masoudnickparvar/brain-tumor-mri-dataset")
-print("Path to dataset files:", path)
+
 # Reduce noisy TensorFlow C++ startup logs
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
-# Directories for training and testing data
-train_dir = '/kaggle/input/brain-tumor-mri-dataset/Training/'
-test_dir = '/kaggle/input/brain-tumor-mri-dataset/Testing/'
-class_labels = os.listdir(train_dir)
+
 # ---------------------------------------------------------------------------
 # Configuration & Paths
 # ---------------------------------------------------------------------------
@@ -38,7 +32,8 @@ PROJECT_ROOT = BASE_DIR.parent
 DEFAULT_MODEL_PATH = PROJECT_ROOT / "Model" / "model.keras"
 MODEL_PATH = Path(os.environ.get("MODEL_PATH", str(DEFAULT_MODEL_PATH))).resolve()
 
-DEFAULT_CLASS_LABELS = class_labels
+# Output index order verified against the labeled sample MRI files.
+DEFAULT_CLASS_LABELS = ["Pituitary", "No Tumor", "Meningioma", "Glioma"]
 _env_labels = os.environ.get("CLASS_LABELS", "").strip()
 CLASS_LABELS = (
     [label.strip() for label in _env_labels.split(",") if label.strip()]
@@ -90,6 +85,16 @@ def _detect_input_size(model: Any) -> tuple[int, int]:
     return DEFAULT_INPUT_SIZE
 
 
+def _detect_output_size(model: Any) -> int | None:
+    """Extract the number of model outputs safely."""
+    shape = getattr(model, "output_shape", None)
+    if isinstance(shape, list) and shape:
+        shape = shape[0]
+    if shape and len(shape) >= 2 and isinstance(shape[-1], int):
+        return shape[-1]
+    return None
+
+
 def get_model() -> tuple[Any | None, str | None]:
     """Return loaded model singleton, loading lazily if not yet initialized."""
     global _model, _model_error, _model_input_size
@@ -110,6 +115,12 @@ def get_model() -> tuple[Any | None, str | None]:
             start = time.perf_counter()
             loaded = _load_keras_model(MODEL_PATH)
             _model_input_size = _detect_input_size(loaded)
+            output_size = _detect_output_size(loaded)
+            if output_size is not None and output_size != len(CLASS_LABELS):
+                raise ValueError(
+                    f"Model has {output_size} outputs but CLASS_LABELS has "
+                    f"{len(CLASS_LABELS)} entries."
+                )
             _model = loaded
             _model_error = None
             elapsed = (time.perf_counter() - start) * 1000

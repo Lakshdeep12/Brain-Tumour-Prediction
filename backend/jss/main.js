@@ -9,8 +9,8 @@
 (() => {
     'use strict';
 
-    // Matches backend/app.py class_labels
-    const CLASS_LABELS = ['Glioma', 'Meningioma', 'No Tumor', 'Pituitary'];
+    // Matches backend/app.py output index order
+    const CLASS_LABELS = ['Pituitary', 'No Tumor', 'Meningioma', 'Glioma'];
     const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
     const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
     const STORAGE_KEY_HISTORY = 'brainhealth_scan_history_v1';
