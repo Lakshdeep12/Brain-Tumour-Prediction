@@ -1,0 +1,33 @@
+====================================================
+       BRAINHEALTH — MRI SCREENING REPORT           
+====================================================
+Report ID    : BH-QAW6
+Timestamp    : 12/27/2026, 2:05:38 PM
+Source Mode  : Live Flask API (model.keras)
+Scan File    : Te-pi_10.jpg
+Dimensions   : 512×512 px (model input: 128x128 RGB)
+
+----------------------------------------------------
+PREDICTION SUMMARY
+----------------------------------------------------
+Classification : Tumor: Pituitary
+Confidence     : 100.00%
+
+4-Class Probability Distribution:
+  - Pituitary   : 100.00%
+  - No Tumor    : 0.00%
+  - Meningioma  : 0.00%
+  - Glioma      : 0.00%
+
+----------------------------------------------------
+CLINICAL GUIDANCE
+----------------------------------------------------
+The screening pattern corresponds to focal features typical of the sellar / pituitary gland region.
+Suggested Next Step: Consult a neurologist or endocrinologist for dedicated pituitary-protocol MRI and baseline hormonal evaluation.
+
+DISCLAIMER:
+This report is generated for educational and research
+purposes only and does not constitute a medical
+diagnosis. Always consult a qualified radiologist or
+neurologist for clinical evaluation.
+====================================================

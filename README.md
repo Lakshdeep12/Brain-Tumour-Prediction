@@ -63,10 +63,10 @@ Example response from `POST /api/predict`:
   "class": "Glioma",
   "confidence": 96.42,
   "probabilities": {
-    "Glioma": 96.42,
-    "Meningioma": 2.15,
+    "Pituitary": 1.12,
     "No Tumor": 0.31,
-    "Pituitary": 1.12
+    "Meningioma": 2.15,
+    "Glioma": 96.42
   },
   "input_size": [128, 128],
   "original_size": [449, 550],
@@ -93,7 +93,7 @@ gunicorn --chdir backend app:app --bind 0.0.0.0:${PORT:-5000} --workers 1 --thre
 
 ### Environment Variables (Optional)
 - `MODEL_PATH` — Override path to `model.keras`
-- `CLASS_LABELS` — Comma-separated label override (default: `Glioma,Meningioma,No Tumor,Pituitary`)
+- `CLASS_LABELS` — Comma-separated label override in model output index order (default: `Pituitary,No Tumor,Meningioma,Glioma`)
 - `MAX_UPLOAD_MB` — Max upload file size in MB (default: `10`)
 - `CORS_ORIGINS` — Allowed cross-origin URLs (default: `*`)
 - `PORT` / `HOST` — Bind address (default: `0.0.0.0:5000`)
